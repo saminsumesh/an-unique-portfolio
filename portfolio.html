@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gopher.dev — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0f;
+    --surface: #0f1518;
+    --surface2: #141c1f;
+    --border: #1e2d32;
+    --go-blue: #00ACD7;
+    --go-teal: #00D7A3;
+    --go-yellow: #FFD700;
+    --go-red: #FF4757;
+    --text: #c8d8dc;
+    --text-dim: #5a7a82;
+    --text-bright: #e8f4f8;
+    --glow: 0 0 20px rgba(0,172,215,0.3);
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Space Mono', monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--go-blue);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+    box-shadow: 0 0 10px var(--go-blue);
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,172,215,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.1s;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content:'';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px);
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0;
+    z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10,14,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--go-blue);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo span { color: var(--go-teal); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    transition: color 0.2s;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--go-blue); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 80px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(0,172,215,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,215,163,0.05) 0%, transparent 60%);
+  }
+
+  /* Animated grid */
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,172,215,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,172,215,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(60px); }
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--go-blue);
+    color: var(--go-blue);
+    font-size: 0.7rem;
+    padding: 6px 14px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    animation: fadeSlideIn 0.6s ease both;
+  }
+  .hero-tag::before { content: '●'; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.1;
+    color: var(--text-bright);
+    animation: fadeSlideIn 0.6s 0.15s ease both;
+  }
+  .hero-title .accent { color: var(--go-blue); }
+  .hero-title .accent2 { color: var(--go-teal); }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 1rem;
+    color: var(--text-dim);
+    max-width: 520px;
+    line-height: 1.8;
+    animation: fadeSlideIn 0.6s 0.3s ease both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 16px; margin-top: 48px;
+    animation: fadeSlideIn 0.6s 0.45s ease both;
+  }
+  .btn {
+    padding: 12px 28px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none; cursor: none;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary {
+    background: var(--go-blue);
+    color: var(--bg);
+    font-weight: 700;
+  }
+  .btn-primary:hover { box-shadow: var(--glow); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--go-blue); color: var(--go-blue); }
+
+  /* Floating gopher */
+  .gopher-float {
+    position: absolute; right: 10%; top: 50%;
+    transform: translateY(-50%);
+    font-size: 8rem;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(0,172,215,0.4));
+    z-index: 1;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(-50%) rotate(-3deg); }
+    50% { transform: translateY(calc(-50% - 20px)) rotate(3deg); }
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity:0; transform: translateY(20px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 100px 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--go-blue);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--go-blue), transparent);
+    max-width: 100px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--text-bright);
+    margin-bottom: 60px;
+  }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  .skill-chip {
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    background: var(--surface);
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-chip::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--go-blue);
+    transform: scaleX(0);
+    transition: transform 0.25s;
+    transform-origin: left;
+  }
+  .skill-chip:hover::before { transform: scaleX(1); }
+  .skill-chip:hover { border-color: var(--go-blue); transform: translateY(-3px); }
+  .skill-name { font-size: 0.85rem; color: var(--text-bright); margin-top: 8px; }
+  .skill-level { font-size: 0.7rem; color: var(--text-dim); margin-top: 4px; }
+  .skill-icon { font-size: 1.4rem; }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+
+  .project-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: none;
+  }
+  .project-card::after {
+    content:'';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,172,215,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover { border-color: var(--go-blue); transform: translateY(-4px); box-shadow: var(--glow); }
+  .project-card:hover::after { opacity: 1; }
+  .project-lang {
+    display: inline-block;
+    background: rgba(0,172,215,0.1);
+    color: var(--go-blue);
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .project-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--text-bright);
+    margin-bottom: 12px;
+  }
+  .project-desc {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .project-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .project-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+  }
+  .project-stars { font-size: 0.75rem; color: var(--go-yellow); }
+
+  /* GAMES SECTION */
+  #games { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .games-tabs {
+    display: flex; gap: 0; margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .game-tab {
+    padding: 14px 28px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    cursor: none;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .game-tab.active { color: var(--go-blue); border-bottom-color: var(--go-blue); }
+  .game-tab:hover:not(.active) { color: var(--text); }
+
+  .game-panel { display: none; }
+  .game-panel.active { display: block; }
+
+  /* SNAKE GAME */
+  #snakeCanvas {
+    border: 1px solid var(--go-blue);
+    display: block;
+    box-shadow: var(--glow);
+  }
+  .snake-wrapper {
+    display: flex; gap: 40px; align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .snake-info { min-width: 220px; }
+  .game-stat {
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    background: var(--bg);
+  }
+  .game-stat-label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+  .game-stat-value { font-size: 1.6rem; color: var(--go-blue); font-family: var(--font-display); margin-top: 4px; }
+  .game-controls { margin-top: 20px; }
+  .game-ctrl-btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--go-blue);
+    color: var(--bg);
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+  }
+  .game-ctrl-btn:hover { box-shadow: var(--glow); }
+  .game-ctrl-btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .game-ctrl-btn.secondary:hover { border-color: var(--go-blue); color: var(--go-blue); }
+
+  /* GOROUTINE VISUALIZER */
+  #goroutineCanvas {
+    border: 1px solid var(--border);
+    width: 100%;
+    height: 400px;
+    display: block;
+  }
+  .goroutine-controls {
+    display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .goroutine-controls select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: none;
+  }
+
+  /* TYPING CHALLENGE */
+  .typing-wrapper { max-width: 760px; }
+  .typing-display {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 28px;
+    font-size: 1.1rem;
+    line-height: 1.9;
+    letter-spacing: 0.02em;
+    min-height: 120px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .typing-char { color: var(--text-dim); }
+  .typing-char.correct { color: var(--go-teal); }
+  .typing-char.wrong { color: var(--go-red); background: rgba(255,71,87,0.15); }
+  .typing-char.current {
+    color: var(--text-bright);
+    border-bottom: 2px solid var(--go-blue);
+    animation: cursor-blink 0.7s infinite;
+  }
+  @keyframes cursor-blink { 0%,100%{border-color: var(--go-blue)} 50%{border-color:transparent} }
+  .typing-input {
+    position: absolute; opacity: 0; pointer-events: none;
+  }
+  .typing-stats {
+    display: flex; gap: 24px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .typing-metric { text-align: center; }
+  .typing-metric-val { font-family: var(--font-display); font-size: 1.8rem; color: var(--go-blue); }
+  .typing-metric-label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* TERMINAL CHATBOT */
+  .terminal {
+    background: var(--bg);
+    border: 1px solid var(--go-blue);
+    box-shadow: var(--glow);
+    max-width: 720px;
+    font-size: 0.88rem;
+  }
+  .terminal-titlebar {
+    background: var(--surface2);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dot.red { background: #FF5F57; }
+  .term-dot.yellow { background: #FFBD2E; }
+  .term-dot.green { background: #27C93F; }
+  .term-title { font-size: 0.7rem; color: var(--text-dim); margin-left: 8px; }
+  .terminal-body {
+    padding: 20px;
+    height: 340px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .terminal-body::-webkit-scrollbar { width: 4px; }
+  .terminal-body::-webkit-scrollbar-thumb { background: var(--border); }
+  .term-line { display: flex; gap: 10px; }
+  .term-prompt { color: var(--go-blue); white-space: nowrap; }
+  .term-output { color: var(--text); line-height: 1.6; }
+  .term-output.dim { color: var(--text-dim); }
+  .term-output.success { color: var(--go-teal); }
+  .term-output.error { color: var(--go-red); }
+  .terminal-input-row {
+    border-top: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .terminal-input {
+    flex: 1;
+    background: none; border: none;
+    color: var(--text-bright);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    outline: none;
+    cursor: none;
+  }
+  .term-commands {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+  }
+  .term-cmd-btn {
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--go-blue);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    cursor: none;
+    transition: all 0.2s;
+  }
+  .term-cmd-btn:hover { background: var(--go-blue); color: var(--bg); }
+
+  /* CONTACT */
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+  }
+  .contact-links { display: flex; flex-direction: column; gap: 12px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.2s;
+    background: var(--surface);
+  }
+  .contact-link:hover { border-color: var(--go-blue); color: var(--go-blue); transform: translateX(6px); }
+  .contact-link .link-icon { font-size: 1.2rem; }
+  .contact-link .link-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .go-snippet {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 28px;
+    font-size: 0.82rem;
+    line-height: 1.8;
+  }
+  .go-kw { color: #569CD6; }
+  .go-fn { color: #DCDCAA; }
+  .go-str { color: #CE9178; }
+  .go-cmt { color: #6A9955; }
+  .go-type { color: var(--go-teal); }
+  .go-pkg { color: var(--go-blue); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 80px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.75rem; color: var(--text-dim);
+  }
+  footer span { color: var(--go-blue); }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    #hero { padding: 100px 24px 60px; }
+    section { padding: 60px 24px; }
+    .gopher-float { display: none; }
+    .contact-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 8px; text-align: center; padding: 24px; }
+    .snake-wrapper { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">⬡ <span>gopher</span>.dev</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#games">Playground</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Go Developer · Available for hire</div>
+    <h1 class="hero-title">
+      <span class="accent">func</span> <span class="accent2">main</span>()<br>
+      { <em style="font-style:normal">Alex Chen</em> }
+    </h1>
+    <p class="hero-sub">
+      Backend engineer obsessed with Go, distributed systems, and clean abstractions.
+      Building fast, concurrent, and maintainable software — one goroutine at a time.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">▶ View Work</a>
+      <a href="#games" class="btn btn-outline">⬡ Playground</a>
+    </div>
+  </div>
+  <div class="gopher-float">🦫</div>
+</div>
+
+<!-- ABOUT / SKILLS -->
+<section id="about">
+  <div class="section-label">01 — Skills</div>
+  <h2 class="section-title reveal">What I work with</h2>
+  <div class="skills-grid reveal">
+    <div class="skill-chip"><div class="skill-icon">🐹</div><div class="skill-name">Go / Golang</div><div class="skill-level">Expert · 5yr</div></div>
+    <div class="skill-chip"><div class="skill-icon">⚡</div><div class="skill-name">gRPC / Protobuf</div><div class="skill-level">Expert</div></div>
+    <div class="skill-chip"><div class="skill-icon">🐳</div><div class="skill-name">Docker / K8s</div><div class="skill-level">Advanced</div></div>
+    <div class="skill-chip"><div class="skill-icon">🗄️</div><div class="skill-name">PostgreSQL</div><div class="skill-level">Advanced</div></div>
+    <div class="skill-chip"><div class="skill-icon">📨</div><div class="skill-name">Kafka / NATS</div><div class="skill-level">Advanced</div></div>
+    <div class="skill-chip"><div class="skill-icon">☁️</div><div class="skill-name">AWS / GCP</div><div class="skill-level">Intermediate</div></div>
+    <div class="skill-chip"><div class="skill-icon">🔴</div><div class="skill-name">Redis</div><div class="skill-level">Advanced</div></div>
+    <div class="skill-chip"><div class="skill-icon">🧪</div><div class="skill-name">Testing / TDD</div><div class="skill-level">Expert</div></div>
+    <div class="skill-chip"><div class="skill-icon">🔗</div><div class="skill-name">WebAssembly</div><div class="skill-level">Intermediate</div></div>
+    <div class="skill-chip"><div class="skill-icon">📊</div><div class="skill-name">Prometheus</div><div class="skill-level">Intermediate</div></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="background: var(--surface); border-top:1px solid var(--border); max-width:100%; padding: 100px 80px;">
+<div style="max-width:1400px; margin:0 auto;">
+  <div class="section-label">02 — Work</div>
+  <h2 class="section-title reveal">Featured Projects</h2>
+  <div class="projects-grid reveal">
+    <div class="project-card">
+      <span class="project-lang">Go · gRPC</span>
+      <div class="project-title">Kestrel — Event Stream Engine</div>
+      <p class="project-desc">High-throughput event streaming engine processing 2M+ events/sec. Built with Go channels, Kafka consumers, and custom backpressure algorithms.</p>
+      <div class="project-footer">
+        <div class="project-tags"><span class="tag">channels</span><span class="tag">kafka</span><span class="tag">grpc</span></div>
+        <span class="project-stars">★ 847</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="project-lang">Go · WASM</span>
+      <div class="project-title">GoLens — Goroutine Profiler</div>
+      <p class="project-desc">Real-time goroutine visualizer that compiles to WebAssembly. Inspect goroutine states, channel buffers, and mutex contention live in the browser.</p>
+      <div class="project-footer">
+        <div class="project-tags"><span class="tag">wasm</span><span class="tag">pprof</span><span class="tag">runtime</span></div>
+        <span class="project-stars">★ 1.2k</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="project-lang">Go · Distributed</span>
+      <div class="project-title">Raft-KV — Distributed Store</div>
+      <p class="project-desc">Production-grade key-value store implementing the Raft consensus algorithm from scratch. Supports log compaction, snapshots, and leader leases.</p>
+      <div class="project-footer">
+        <div class="project-tags"><span class="tag">raft</span><span class="tag">consensus</span><span class="tag">kvstore</span></div>
+        <span class="project-stars">★ 634</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="project-lang">Go · CLI</span>
+      <div class="project-title">Fluxctl — GitOps CLI</div>
+      <p class="project-desc">Developer-first GitOps CLI with interactive TUI, auto-reconciliation, and multi-cluster support. Used by 200+ teams in production.</p>
+      <div class="project-footer">
+        <div class="project-tags"><span class="tag">cobra</span><span class="tag">bubbletea</span><span class="tag">k8s</span></div>
+        <span class="project-stars">★ 2.1k</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="project-lang">Go · Compiler</span>
+      <div class="project-title">Goscript — Script Runtime</div>
+      <p class="project-desc">Embeddable Go-syntax scripting language with a tree-walking interpreter. Sandboxed execution with configurable resource limits and stdlib access.</p>
+      <div class="project-footer">
+        <div class="project-tags"><span class="tag">ast</span><span class="tag">interpreter</span><span class="tag">sandbox</span></div>
+        <span class="project-stars">★ 512</span>
+      </div>
+    </div>
+    <div class="project-card">
+      <span class="project-lang">Go · Networking</span>
+      <div class="project-title">Prism — HTTP/3 Gateway</div>
+      <p class="project-desc">Zero-config HTTP/3 reverse proxy with automatic QUIC negotiation, circuit breakers, and per-route middleware chains.</p>
+      <div class="project-footer">
+        <div class="project-tags"><span class="tag">quic</span><span class="tag">proxy</span><span class="tag">tls</span></div>
+        <span class="project-stars">★ 389</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- GAMES / PLAYGROUND -->
+<section id="games" style="max-width:100%; padding:100px 80px;">
+<div style="max-width:1400px; margin:0 auto;">
+  <div class="section-label">03 — Playground</div>
+  <h2 class="section-title reveal">Interactive Experiments</h2>
+
+  <div class="games-tabs">
+    <button class="game-tab active" onclick="switchGame('snake')">🐍 Snake (Go-style)</button>
+    <button class="game-tab" onclick="switchGame('goroutine')">⚡ Goroutine Viz</button>
+    <button class="game-tab" onclick="switchGame('typing')">⌨️ Go Typing</button>
+    <button class="game-tab" onclick="switchGame('terminal')">$ Terminal</button>
+  </div>
+
+  <!-- SNAKE -->
+  <div class="game-panel active" id="panel-snake">
+    <div class="snake-wrapper">
+      <div>
+        <canvas id="snakeCanvas" width="480" height="480"></canvas>
+      </div>
+      <div class="snake-info">
+        <div class="game-stat">
+          <div class="game-stat-label">Score</div>
+          <div class="game-stat-value" id="snakeScore">0</div>
+        </div>
+        <div class="game-stat">
+          <div class="game-stat-label">High Score</div>
+          <div class="game-stat-value" id="snakeHigh">0</div>
+        </div>
+        <div class="game-stat">
+          <div class="game-stat-label">Length</div>
+          <div class="game-stat-value" id="snakeLen">3</div>
+        </div>
+        <div class="game-controls">
+          <button class="game-ctrl-btn" id="snakeBtn" onclick="toggleSnake()">▶ START</button>
+          <button class="game-ctrl-btn secondary" onclick="resetSnake()">↺ RESET</button>
+        </div>
+        <div style="margin-top:20px; font-size:0.72rem; color:var(--text-dim); line-height:1.8;">
+          <div>WASD or Arrow Keys to move</div>
+          <div>Eat <span style="color:var(--go-teal)">■</span> to grow</div>
+          <div>Avoid walls & yourself</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOROUTINE VIZ -->
+  <div class="game-panel" id="panel-goroutine">
+    <p style="color:var(--text-dim); font-size:0.82rem; margin-bottom:20px; max-width:600px; line-height:1.7;">
+      Visualizes concurrent goroutines as animated particles. Each node is a goroutine; edges are channels. Watch them communicate!
+    </p>
+    <canvas id="goroutineCanvas"></canvas>
+    <div class="goroutine-controls">
+      <button class="game-ctrl-btn" onclick="spawnGoroutine()" style="width:auto; padding:8px 20px;">+ Spawn goroutine</button>
+      <button class="game-ctrl-btn secondary" onclick="killRandomGoroutine()" style="width:auto; padding:8px 20px;">✕ Kill goroutine</button>
+      <select id="patternSelect" onchange="setPattern(this.value)">
+        <option value="random">Random topology</option>
+        <option value="pipeline">Pipeline pattern</option>
+        <option value="fanout">Fan-out pattern</option>
+        <option value="pubsub">Pub-Sub pattern</option>
+      </select>
+      <button class="game-ctrl-btn secondary" onclick="resetGoroutines()" style="width:auto; padding:8px 20px;">↺ Reset</button>
+    </div>
+    <div id="goroutine-legend" style="margin-top:16px; display:flex; gap:20px; font-size:0.72rem; flex-wrap:wrap; color:var(--text-dim);">
+      <span>🟢 Running</span>
+      <span>🟡 Blocked (channel)</span>
+      <span>🔵 Sleeping</span>
+      <span>🔴 Panicked</span>
+      <span style="color:var(--text-dim);">— Channel</span>
+    </div>
+  </div>
+
+  <!-- TYPING -->
+  <div class="game-panel" id="panel-typing">
+    <div class="typing-wrapper">
+      <div class="typing-stats">
+        <div class="typing-metric">
+          <div class="typing-metric-val" id="wpmDisplay">0</div>
+          <div class="typing-metric-label">WPM</div>
+        </div>
+        <div class="typing-metric">
+          <div class="typing-metric-val" id="accDisplay">100</div>
+          <div class="typing-metric-label">Accuracy %</div>
+        </div>
+        <div class="typing-metric">
+          <div class="typing-metric-val" id="timeDisplay">30</div>
+          <div class="typing-metric-label">Seconds</div>
+        </div>
+        <div class="typing-metric">
+          <div class="typing-metric-val" id="errDisplay">0</div>
+          <div class="typing-metric-label">Errors</div>
+        </div>
+      </div>
+      <div class="typing-display" id="typingDisplay" onclick="focusTyping()">
+        <input class="typing-input" id="typingInput" autocomplete="off" spellcheck="false">
+        <div id="typingText"></div>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:12px; flex-wrap:wrap;">
+        <button class="game-ctrl-btn" onclick="startTyping()" style="width:auto; padding:10px 24px;">▶ Start</button>
+        <button class="game-ctrl-btn secondary" onclick="resetTyping()" style="width:auto; padding:10px 24px;">↺ New Snippet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="game-panel" id="panel-terminal">
+    <div class="terminal">
+      <div class="terminal-titlebar">
+        <div class="term-dot red"></div>
+        <div class="term-dot yellow"></div>
+        <div class="term-dot green"></div>
+        <span class="term-title">alex@gopher:~$ — Portfolio Terminal v1.0</span>
+      </div>
+      <div class="terminal-body" id="termBody">
+        <div class="term-line">
+          <span class="term-prompt">$</span>
+          <span class="term-output dim">Welcome to the portfolio terminal. Type a command or click below.</span>
+        </div>
+        <div class="term-line">
+          <span class="term-prompt">$</span>
+          <span class="term-output dim">Type <span style="color:var(--go-blue)">help</span> to see available commands.</span>
+        </div>
+      </div>
+      <div class="terminal-input-row">
+        <span style="color:var(--go-blue); font-size:0.88rem;">alex@gopher:~$</span>
+        <input class="terminal-input" id="termInput" placeholder="type a command..." autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="term-commands">
+      <button class="term-cmd-btn" onclick="runTermCmd('help')">help</button>
+      <button class="term-cmd-btn" onclick="runTermCmd('whoami')">whoami</button>
+      <button class="term-cmd-btn" onclick="runTermCmd('skills')">skills</button>
+      <button class="term-cmd-btn" onclick="runTermCmd('projects')">projects</button>
+      <button class="term-cmd-btn" onclick="runTermCmd('contact')">contact</button>
+      <button class="term-cmd-btn" onclick="runTermCmd('go run hello.go')">go run hello.go</button>
+      <button class="term-cmd-btn" onclick="runTermCmd('fortune')">fortune</button>
+      <button class="term-cmd-btn" onclick="runTermCmd('clear')">clear</button>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">04 — Contact</div>
+  <h2 class="section-title reveal">Let's build something</h2>
+  <div class="contact-grid reveal">
+    <div class="contact-links">
+      <a href="#" class="contact-link">
+        <span class="link-icon">⬡</span>
+        <div>
+          <div class="link-label">GitHub</div>
+          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:2px;">@alexchen-dev</div>
+        </div>
+      </a>
+      <a href="#" class="contact-link">
+        <span class="link-icon">✉</span>
+        <div>
+          <div class="link-label">Email</div>
+          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:2px;">alex@gopher.dev</div>
+        </div>
+      </a>
+      <a href="#" class="contact-link">
+        <span class="link-icon">💼</span>
+        <div>
+          <div class="link-label">LinkedIn</div>
+          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:2px;">/in/alexchen-go</div>
+        </div>
+      </a>
+      <a href="#" class="contact-link">
+        <span class="link-icon">🐦</span>
+        <div>
+          <div class="link-label">Twitter / X</div>
+          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:2px;">@gopher_alex</div>
+        </div>
+      </a>
+    </div>
+    <div class="go-snippet">
+<pre><span class="go-cmt">// contact.go</span>
+<span class="go-kw">package</span> <span class="go-pkg">main</span>
+
+<span class="go-kw">import</span> <span class="go-str">"fmt"</span>
+
+<span class="go-kw">type</span> <span class="go-type">Developer</span> <span class="go-kw">struct</span> {
+  Name     <span class="go-type">string</span>
+  Role     <span class="go-type">string</span>
+  Email    <span class="go-type">string</span>
+  OpenTo   []<span class="go-type">string</span>
+}
+
+<span class="go-kw">func</span> <span class="go-fn">main</span>() {
+  me := <span class="go-type">Developer</span>{
+    Name:  <span class="go-str">"Alex Chen"</span>,
+    Role:  <span class="go-str">"Go Engineer"</span>,
+    Email: <span class="go-str">"alex@gopher.dev"</span>,
+    OpenTo: []<span class="go-type">string</span>{
+      <span class="go-str">"Full-time roles"</span>,
+      <span class="go-str">"OSS collaboration"</span>,
+      <span class="go-str">"Consulting"</span>,
+    },
+  }
+  fmt.<span class="go-fn">Printf</span>(<span class="go-str">"Hire %s!\n"</span>, me.Name)
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>Built with <span>♥</span> and Go · 2025</div>
+  <div>Alex Chen · <span>gopher.dev</span></div>
+</footer>
+
+<script>
+// ===== CURSOR =====
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function animRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ===== SCROLL REVEAL =====
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ===== GAME SWITCHING =====
+function switchGame(id) {
+  document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='goroutine') initGoroutineViz();
+  if(id==='typing') resetTyping();
+}
+
+// ===== SNAKE GAME =====
+const snakeCanvas = document.getElementById('snakeCanvas');
+const sCtx = snakeCanvas.getContext('2d');
+const CELL = 20, COLS = 24, ROWS = 24;
+let snake, dir, food, gameLoop, running=false, score=0, highScore=0;
+
+function initSnake() {
+  snake = [{x:12,y:12},{x:11,y:12},{x:10,y:12}];
+  dir = {x:1,y:0};
+  nextDir = {x:1,y:0};
+  placeFood();
+  drawSnake();
+}
+
+function placeFood() {
+  let ok=false;
+  while(!ok) {
+    food = {x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)};
+    ok = !snake.some(s=>s.x===food.x&&s.y===food.y);
+  }
+}
+
+function drawSnake() {
+  sCtx.fillStyle = '#0a0e0f';
+  sCtx.fillRect(0,0,480,480);
+
+  // Grid
+  sCtx.strokeStyle = 'rgba(0,172,215,0.06)';
+  sCtx.lineWidth = 0.5;
+  for(let i=0;i<=COLS;i++){sCtx.beginPath();sCtx.moveTo(i*CELL,0);sCtx.lineTo(i*CELL,480);sCtx.stroke();}
+  for(let i=0;i<=ROWS;i++){sCtx.beginPath();sCtx.moveTo(0,i*CELL);sCtx.lineTo(480,i*CELL);sCtx.stroke();}
+
+  // Food
+  sCtx.fillStyle = '#00D7A3';
+  sCtx.shadowBlur = 12; sCtx.shadowColor = '#00D7A3';
+  sCtx.fillRect(food.x*CELL+2, food.y*CELL+2, CELL-4, CELL-4);
+  sCtx.shadowBlur = 0;
+
+  // Snake
+  snake.forEach((seg,i) => {
+    const t = i/snake.length;
+    sCtx.fillStyle = i===0 ? '#00ACD7' : `rgba(0,${Math.floor(172-t*80)},215,${1-t*0.4})`;
+    if(i===0){sCtx.shadowBlur=15;sCtx.shadowColor='#00ACD7';}
+    sCtx.fillRect(seg.x*CELL+1,seg.y*CELL+1,CELL-2,CELL-2);
+    sCtx.shadowBlur=0;
+  });
+
+  // Border
+  sCtx.strokeStyle = 'rgba(0,172,215,0.3)';
+  sCtx.lineWidth = 1;
+  sCtx.strokeRect(0,0,480,480);
+}
+
+let nextDir = {x:1,y:0};
+
+function stepSnake() {
+  dir = nextDir;
+  const head = {x: snake[0].x+dir.x, y: snake[0].y+dir.y};
+
+  if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.some(s=>s.x===head.x&&s.y===head.y)) {
+    endSnake(); return;
+  }
+
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y) {
+    score+=10;
+    if(score>highScore) highScore=score;
+    document.getElementById('snakeScore').textContent=score;
+    document.getElementById('snakeHigh').textContent=highScore;
+    placeFood();
+  } else {
+    snake.pop();
+  }
+  document.getElementById('snakeLen').textContent=snake.length;
+  drawSnake();
+}
+
+function endSnake() {
+  clearInterval(gameLoop);
+  running=false;
+  document.getElementById('snakeBtn').textContent='▶ RESTART';
+  sCtx.fillStyle='rgba(10,14,15,0.7)';
+  sCtx.fillRect(0,0,480,480);
+  sCtx.fillStyle='#FF4757';
+  sCtx.font='bold 28px "Space Mono"';
+  sCtx.textAlign='center';
+  sCtx.fillText('GAME OVER',240,210);
+  sCtx.fillStyle='#00ACD7';
+  sCtx.font='16px "JetBrains Mono"';
+  sCtx.fillText('Score: '+score,240,250);
+  sCtx.textAlign='left';
+}
+
+function toggleSnake() {
+  if(running) { clearInterval(gameLoop); running=false; document.getElementById('snakeBtn').textContent='▶ RESUME'; }
+  else {
+    if(!snake) initSnake();
+    running=true;
+    document.getElementById('snakeBtn').textContent='⏸ PAUSE';
+    gameLoop=setInterval(stepSnake, 120);
+  }
+}
+
+function resetSnake() {
+  clearInterval(gameLoop); running=false; score=0;
+  document.getElementById('snakeScore').textContent='0';
+  document.getElementById('snakeLen').textContent='3';
+  document.getElementById('snakeBtn').textContent='▶ START';
+  initSnake();
+}
+
+document.addEventListener('keydown', e => {
+  const map = {ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0},
+    w:{x:0,y:-1},s:{x:0,y:1},a:{x:-1,y:0},d:{x:1,y:0}};
+  if(map[e.key] && document.getElementById('panel-snake').classList.contains('active')) {
+    const nd = map[e.key];
+    if(nd.x !== -dir.x || nd.y !== -dir.y) nextDir=nd;
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+  }
+});
+
+initSnake();
+
+// ===== GOROUTINE VISUALIZER =====
+const gc = document.getElementById('goroutineCanvas');
+const gCtx = gc.getContext('2d');
+let goroutines=[], channels=[], gAnimFrame=null, goroutineInited=false;
+
+const GSTATES = ['running','blocked','sleeping','panicked'];
+const GCOLORS = {'running':'#27C93F','blocked':'#FFD700','sleeping':'#00ACD7','panicked':'#FF4757'};
+
+function resizeGoroutineCanvas() {
+  gc.width = gc.offsetWidth;
+  gc.height = 400;
+}
+
+function createGoroutine(x,y,state) {
+  return {
+    id: 'G'+Math.floor(Math.random()*10000),
+    x: x||Math.random()*gc.width,
+    y: y||Math.random()*gc.height,
+    vx: (Math.random()-0.5)*0.8,
+    vy: (Math.random()-0.5)*0.8,
+    r: 18+Math.random()*8,
+    state: state||GSTATES[Math.floor(Math.random()*3)],
+    stateTimer: Math.random()*300,
+    pulse: 0,
+    connections: []
+  };
+}
+
+function initGoroutineViz() {
+  if(goroutineInited) return;
+  goroutineInited = true;
+  resizeGoroutineCanvas();
+  goroutines = Array.from({length:8},()=>createGoroutine());
+  buildRandomChannels();
+  animateGoroutines();
+}
+
+function buildRandomChannels() {
+  channels = [];
+  goroutines.forEach((g,i) => {
+    if(i<goroutines.length-1 && Math.random()>0.3) {
+      channels.push({from:i, to:i+1, packets:[], color:Math.random()>0.5?'#00ACD7':'#00D7A3'});
+    }
+    if(Math.random()>0.6 && goroutines.length>3) {
+      const target = Math.floor(Math.random()*goroutines.length);
+      if(target!==i) channels.push({from:i, to:target, packets:[], color:'#FFD700'});
+    }
+  });
+}
+
+function animateGoroutines() {
+  if(gAnimFrame) cancelAnimationFrame(gAnimFrame);
+  function draw() {
+    gCtx.clearRect(0,0,gc.width,gc.height);
+    gCtx.fillStyle='#0a0e0f';
+    gCtx.fillRect(0,0,gc.width,gc.height);
+
+    // Draw channels
+    channels.forEach(ch => {
+      const a = goroutines[ch.from], b = goroutines[ch.to];
+      if(!a||!b) return;
+      gCtx.beginPath();
+      gCtx.moveTo(a.x,a.y); gCtx.lineTo(b.x,b.y);
+      gCtx.strokeStyle = 'rgba(0,172,215,0.15)';
+      gCtx.lineWidth=1; gCtx.stroke();
+
+      // Packets
+      if(Math.random()<0.008) ch.packets.push({t:0});
+      ch.packets = ch.packets.filter(p=>{
+        p.t+=0.018;
+        if(p.t>1) return false;
+        const px=a.x+(b.x-a.x)*p.t, py=a.y+(b.y-a.y)*p.t;
+        gCtx.beginPath(); gCtx.arc(px,py,3,0,Math.PI*2);
+        gCtx.fillStyle=ch.color; gCtx.shadowBlur=8; gCtx.shadowColor=ch.color;
+        gCtx.fill(); gCtx.shadowBlur=0;
+        return true;
+      });
+    });
+
+    // Update + draw goroutines
+    goroutines.forEach(g => {
+      g.x+=g.vx; g.y+=g.vy;
+      if(g.x<g.r||g.x>gc.width-g.r) g.vx*=-1;
+      if(g.y<g.r||g.y>gc.height-g.r) g.vy*=-1;
+      g.x=Math.max(g.r,Math.min(gc.width-g.r,g.x));
+      g.y=Math.max(g.r,Math.min(gc.height-g.r,g.y));
+
+      g.stateTimer--;
+      if(g.stateTimer<0) {
+        g.state = g.state==='panicked' ? 'running' : GSTATES[Math.floor(Math.random()*3)];
+        g.stateTimer = 100+Math.random()*200;
+      }
+      g.pulse=(g.pulse+0.06)%(Math.PI*2);
+
+      const col = GCOLORS[g.state];
+      // Glow
+      const grad = gCtx.createRadialGradient(g.x,g.y,0,g.x,g.y,g.r*1.8);
+      grad.addColorStop(0,col+'33'); grad.addColorStop(1,'transparent');
+      gCtx.beginPath(); gCtx.arc(g.x,g.y,g.r*1.8,0,Math.PI*2);
+      gCtx.fillStyle=grad; gCtx.fill();
+
+      // Circle
+      gCtx.beginPath(); gCtx.arc(g.x,g.y,g.r+Math.sin(g.pulse)*2,0,Math.PI*2);
+      gCtx.fillStyle=col+'22'; gCtx.strokeStyle=col;
+      gCtx.lineWidth=2; gCtx.fill(); gCtx.stroke();
+
+      // Label
+      gCtx.fillStyle='#e8f4f8';
+      gCtx.font='bold 10px JetBrains Mono';
+      gCtx.textAlign='center';
+      gCtx.fillText(g.id,g.x,g.y+3);
+      gCtx.textAlign='left';
+    });
+
+    gAnimFrame=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function spawnGoroutine() {
+  goroutines.push(createGoroutine());
+  if(goroutines.length>2) {
+    const i=goroutines.length-1, j=Math.floor(Math.random()*i);
+    channels.push({from:j,to:i,packets:[],color:'#00ACD7'});
+  }
+}
+
+function killRandomGoroutine() {
+  if(goroutines.length<=2) return;
+  const idx=Math.floor(Math.random()*goroutines.length);
+  goroutines.splice(idx,1);
+  channels=channels.filter(c=>c.from!==idx&&c.to!==idx).map(c=>({
+    ...c,
+    from:c.from>idx?c.from-1:c.from,
+    to:c.to>idx?c.to-1:c.to
+  }));
+}
+
+function setPattern(pat) {
+  const n = 8;
+  goroutines = Array.from({length:n},(_,i)=>{
+    let x,y;
+    if(pat==='pipeline'){x=80+i*(gc.width-160)/(n-1);y=gc.height/2;}
+    else if(pat==='fanout'){x=i===0?gc.width/2:100+(i-1)*(gc.width-200)/(n-2);y=i===0?80:300;}
+    else if(pat==='pubsub'){const a=2*Math.PI*i/n;x=gc.width/2+180*Math.cos(a);y=gc.height/2+150*Math.sin(a);}
+    else{x=Math.random()*gc.width;y=Math.random()*gc.height;}
+    return createGoroutine(x,y);
+  });
+
+  channels=[];
+  if(pat==='pipeline'){for(let i=0;i<n-1;i++)channels.push({from:i,to:i+1,packets:[],color:'#00ACD7'});}
+  else if(pat==='fanout'){for(let i=1;i<n;i++)channels.push({from:0,to:i,packets:[],color:'#00D7A3'});}
+  else if(pat==='pubsub'){goroutines.forEach((_,i)=>{channels.push({from:0,to:i,packets:[],color:'#FFD700'});});}
+  else buildRandomChannels();
+}
+
+function resetGoroutines() {
+  goroutineInited=false;
+  if(gAnimFrame) cancelAnimationFrame(gAnimFrame);
+  goroutineInited=true;
+  resizeGoroutineCanvas();
+  goroutines=Array.from({length:8},()=>createGoroutine());
+  buildRandomChannels();
+  animateGoroutines();
+}
+
+// ===== TYPING CHALLENGE =====
+const GO_SNIPPETS = [
+  `func main() { ch := make(chan int, 5); go func() { for i := 0; i < 5; i++ { ch <- i } close(ch) }(); for v := range ch { fmt.Println(v) } }`,
+  `type Server struct { mu sync.Mutex; cache map[string]string }; func (s *Server) Get(k string) string { s.mu.Lock(); defer s.mu.Unlock(); return s.cache[k] }`,
+  `func merge(cs ...<-chan int) <-chan int { out := make(chan int); var wg sync.WaitGroup; output := func(c <-chan int) { for n := range c { out <- n }; wg.Done() }`,
+  `select { case msg1 := <-ch1: fmt.Println(msg1); case msg2 := <-ch2: fmt.Println(msg2); case <-time.After(1 * time.Second): fmt.Println("timeout") }`,
+  `go func() { defer func() { if r := recover(); r != nil { log.Printf("recovered: %v", r) } }(); riskyOperation() }()`,
+];
+
+let typingSnippet='', typingIdx=0, typingTimer=null, typingSeconds=30, typingActive=false, typingErrors=0, typingCharsTyped=0;
+
+function resetTyping() {
+  clearInterval(typingTimer);
+  typingActive=false; typingIdx=0; typingErrors=0; typingCharsTyped=0;
+  typingSeconds=30;
+  typingSnippet = GO_SNIPPETS[Math.floor(Math.random()*GO_SNIPPETS.length)];
+  document.getElementById('wpmDisplay').textContent='0';
+  document.getElementById('accDisplay').textContent='100';
+  document.getElementById('timeDisplay').textContent='30';
+  document.getElementById('errDisplay').textContent='0';
+  document.getElementById('typingInput').value='';
+  renderTyping();
+}
+
+function renderTyping() {
+  const el=document.getElementById('typingText');
+  el.innerHTML=typingSnippet.split('').map((ch,i)=>{
+    let cls='typing-char';
+    if(i<typingIdx) cls+=' correct';
+    if(i===typingIdx) cls+=' current';
+    return `<span class="${cls}">${ch==' '?'&nbsp;':ch}</span>`;
+  }).join('');
+}
+
+function startTyping() {
+  if(typingActive) return;
+  document.getElementById('typingInput').focus();
+  if(typingIdx===0) {
+    typingActive=true;
+    typingTimer=setInterval(()=>{
+      typingSeconds--;
+      document.getElementById('timeDisplay').textContent=typingSeconds;
+      const elapsed=30-typingSeconds;
+      const wpm=elapsed>0?Math.round((typingCharsTyped/5)/(elapsed/60)):0;
+      document.getElementById('wpmDisplay').textContent=wpm;
+      if(typingSeconds<=0){
+        clearInterval(typingTimer); typingActive=false;
+        document.getElementById('typingDisplay').style.opacity='0.5';
+      }
+    },1000);
+  }
+}
+
+function focusTyping() {
+  document.getElementById('typingInput').focus();
+  startTyping();
+}
+
+document.getElementById('typingInput').addEventListener('input',e=>{
+  if(!typingActive) { startTyping(); }
+  const val=e.target.value;
+  const lastChar=val[val.length-1];
+  e.target.value='';
+  if(!typingActive||typingSeconds<=0) return;
+  if(lastChar===typingSnippet[typingIdx]) {
+    typingIdx++; typingCharsTyped++;
+  } else {
+    typingErrors++;
+    document.getElementById('errDisplay').textContent=typingErrors;
+  }
+  const acc=typingCharsTyped>0?Math.round(((typingCharsTyped)/(typingCharsTyped+typingErrors))*100):100;
+  document.getElementById('accDisplay').textContent=acc;
+  if(typingIdx>=typingSnippet.length) { clearInterval(typingTimer); typingActive=false; }
+  renderTyping();
+});
+
+resetTyping();
+
+// ===== TERMINAL =====
+const termData = {
+  help: () => [
+    {t:'success', text:'Available commands:'},
+    {t:'dim', text:'  whoami    — About me'},
+    {t:'dim', text:'  skills    — Technical stack'},
+    {t:'dim', text:'  projects  — Featured work'},
+    {t:'dim', text:'  contact   — Get in touch'},
+    {t:'dim', text:'  go run hello.go  — Run Go code'},
+    {t:'dim', text:'  fortune   — Go wisdom'},
+    {t:'dim', text:'  clear     — Clear terminal'},
+  ],
+  whoami: () => [
+    {t:'success', text:'Alex Chen — Go Backend Engineer'},
+    {t:'', text:'5+ years writing Go professionally.'},
+    {t:'', text:'Open source contributor. Distributed systems nerd.'},
+    {t:'dim', text:'Location: San Francisco, CA'},
+    {t:'dim', text:'Available: Yes (Q1 2025)'},
+  ],
+  skills: () => [
+    {t:'success', text:'Technical Stack:'},
+    {t:'', text:'  ● Go/Golang       ████████████ Expert'},
+    {t:'', text:'  ● gRPC/Protobuf   ██████████░░ Advanced'},
+    {t:'', text:'  ● Kubernetes       █████████░░░ Advanced'},
+    {t:'', text:'  ● PostgreSQL       ██████████░░ Advanced'},
+    {t:'', text:'  ● Kafka/NATS       █████████░░░ Advanced'},
+    {t:'', text:'  ● Redis            ██████████░░ Advanced'},
+  ],
+  projects: () => [
+    {t:'success', text:'Featured Projects:'},
+    {t:'', text:'  → Kestrel     2M+ events/sec streaming engine'},
+    {t:'', text:'  → GoLens      Goroutine profiler (WASM)'},
+    {t:'', text:'  → Raft-KV     Distributed key-value store'},
+    {t:'', text:'  → Fluxctl     GitOps CLI (2k+ stars)'},
+    {t:'dim', text:'  github.com/alexchen-dev'},
+  ],
+  contact: () => [
+    {t:'success', text:'Contact Info:'},
+    {t:'', text:'  Email:    alex@gopher.dev'},
+    {t:'', text:'  GitHub:   @alexchen-dev'},
+    {t:'', text:'  LinkedIn: /in/alexchen-go'},
+    {t:'', text:'  Twitter:  @gopher_alex'},
+  ],
+  'go run hello.go': () => [
+    {t:'dim', text:'$ go build -o hello hello.go'},
+    {t:'dim', text:'$ ./hello'},
+    {t:'success', text:'Hello, Gopher! 🐹'},
+    {t:'', text:'Goroutines: 1'},
+    {t:'', text:'GOMAXPROCS: 8'},
+    {t:'dim', text:'exit status 0'},
+  ],
+  fortune: () => {
+    const f=[
+      '"Don\'t communicate by sharing memory; share memory by communicating."',
+      '"A little copying is better than a little dependency."',
+      '"Clear is better than clever."',
+      '"Errors are values." — Rob Pike',
+      '"Make it work, make it right, make it fast." — Ken Thompson',
+    ];
+    return [{t:'success', text:f[Math.floor(Math.random()*f.length)]}];
+  },
+};
+
+function runTermCmd(cmd) {
+  const body = document.getElementById('termBody');
+  const inp = document.getElementById('termInput');
+
+  // User line
+  const userLine = document.createElement('div');
+  userLine.className='term-line';
+  userLine.innerHTML=`<span class="term-prompt" style="color:var(--go-teal)">$</span><span class="term-output">${cmd}</span>`;
+  body.appendChild(userLine);
+
+  if(cmd==='clear'){body.innerHTML='';inp.value='';return;}
+
+  const fn=termData[cmd.trim()];
+  const lines=fn?fn():[{t:'error',text:`command not found: ${cmd}. Type 'help' for commands.`}];
+
+  lines.forEach((l,i)=>{
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='term-line';
+      const cls = l.t==='success'?'success':l.t==='error'?'error':l.t==='dim'?'dim':'';
+      el.innerHTML=`<span class="term-prompt" style="opacity:0"> </span><span class="term-output ${cls}">${l.text}</span>`;
+      body.appendChild(el);
+      body.scrollTop=body.scrollHeight;
+    },i*40);
+  });
+
+  inp.value='';
+  body.scrollTop=body.scrollHeight;
+}
+
+document.getElementById('termInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.value.trim()) runTermCmd(e.target.value.trim());
+});
+</script>
+</body>
+</html>
